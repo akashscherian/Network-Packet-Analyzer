@@ -24,10 +24,10 @@ A powerful, real-time network traffic analysis tool built with Python, Scapy, an
 
 ## 📦 Installation
 
-1.  **Clone or Download** the repository to your local machine.
-2.  Navigate to the project directory:
+1.  **Clone the repository:**
     ```bash
-    cd "Network Packet Analyzer"
+    git clone https://github.com/akashscherian/Network-Packet-Analyzer.git
+    cd Network-Packet-Analyzer
     ```
 3.  **Install Dependencies**:
     It is recommended to use a virtual environment.
@@ -64,7 +64,7 @@ streamlit run app.py
 ## 📂 Project Structure
 
 ```
-Network Packet Analyzer/
+Network-Packet-Analyzer/
 ├── app.py                  # Main Streamlit application entry point
 ├── requirements.txt        # Python dependencies
 ├── start_app.sh            # Helper script to run the app
