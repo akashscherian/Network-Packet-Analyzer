@@ -29,7 +29,7 @@ A powerful, real-time network traffic analysis tool built with Python, Scapy, an
     git clone https://github.com/akashscherian/Network-Packet-Analyzer.git
     cd Network-Packet-Analyzer
     ```
-3.  **Install Dependencies**:
+2.  **Install Dependencies**:
     It is recommended to use a virtual environment.
     ```bash
     pip install -r requirements.txt
