@@ -1,89 +1,47 @@
-# Network Packet Analyzer 🛡️
+# Network Packet Analyzer
 
-A powerful, real-time network traffic analysis tool built with Python, Scapy, and Streamlit. This application allows users to capture, inspect, and visualize network packets with a modern, user-friendly interface.
+A dashboard that shows network traffic as it happens and warns about possible port scans.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-red)
-![Scapy](https://img.shields.io/badge/Scapy-Packet%20Analysis-green)
+AI wrote all of the code in this project.
 
-## 🌟 Key Features
+**[Try it in the browser](https://akashscherian.github.io/akash-portfolio/#packets)** (a small version with simulated traffic)
 
-*   **Real-time Packet Capture**: Capture live network traffic from your network interface.
-*   **Demo Mode**: Includes a simulation mode for safe testing without root privileges.
-*   **Interactive Dashboard**: Visualize traffic using Plotly charts (Protocol distribution, Traffic over time, Top talkers).
-*   **Packet Inspection**: Deep dive into individual packets to view headers and raw payloads.
-*   **Filtering**: Filter traffic dynamically by protocol (TCP, UDP, DNS, HTTP, etc.).
-*   **Security Analysis**: Automatic detection of suspicious patterns, potentially unencrypted traffic, and other anomalies.
-*   **PCAP Export**: Save captured sessions to `.pcap` files for analysis in other tools like Wireshark.
+## Run it
 
-## 🛠️ Prerequisites
-
-*   **Operating System**: macOS, Linux, or Windows.
-    *   *Note for Windows users*: You may need to install [Npcap](https://npcap.com/).
-*   **Python**: Version 3.10 or higher.
-
-## 📦 Installation
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/akashscherian/Network-Packet-Analyzer.git
-    cd Network-Packet-Analyzer
-    ```
-2.  **Install Dependencies**:
-    It is recommended to use a virtual environment.
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-## 🚀 Usage
-
-There are two ways to run the application, depending on your needs:
-
-### 1. Live Capture Mode (Recommended)
-To capture **real network traffic** from your Wi-Fi or Ethernet interface, the application requires **root/administrator privileges** to access the network card in promiscuous mode.
-
-**On macOS/Linux:**
-```bash
-sudo streamlit run app.py
-```
-*You will be prompted to enter your system password.*
-
-**On Windows:**
-Run your terminal or command prompt as **Administrator**, then execute:
-```bash
-streamlit run app.py
-```
-
-### 2. Demo Mode (Restricted)
-If you run the app without root privileges, it will automatically enter **Demo Mode**. In this mode, it captures no real data but generates simulated "dummy" traffic so you can safely explore the UI and features.
+You need Python 3.10 or newer.
 
 ```bash
-streamlit run app.py
+git clone https://github.com/akashscherian/Network-Packet-Analyzer.git
+cd Network-Packet-Analyzer
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+venv/bin/streamlit run app.py
 ```
 
-## 📂 Project Structure
+Press START. Without admin rights the app runs in demo mode and makes up its own packets, so nothing on your network is read.
 
-```
-Network-Packet-Analyzer/
-├── app.py                  # Main Streamlit application entry point
-├── requirements.txt        # Python dependencies
-├── start_app.sh            # Helper script to run the app
-├── README.md               # Project documentation
-└── src/                    # Source code modules
-    ├── analysis.py         # Packet parsing and logic
-    ├── capture.py          # Scapy capture management
-    ├── visualization.py    # Plotly chart generation
-    └── utils.py            # Utility functions (admin checks, etc.)
+To capture real traffic on macOS or Linux, start it with admin rights:
+
+```bash
+sudo venv/bin/streamlit run app.py
 ```
 
-## ⚠️ Troubleshooting
+On Windows, install [Npcap](https://npcap.com/), use `venv\Scripts\` instead of `venv/bin/`, and open the terminal as administrator. Only capture traffic on networks you own or have permission to monitor.
 
-**"Permission Denied" or "could not open /dev/bpf0"**
-*   This error occurs on macOS when Streamlit tries to access network interfaces without root permissions.
-*   **Fix**: Stop the app (Ctrl+C) and run it again with `sudo`.
+## How it works
 
-**"Scapy not found"**
-*   Ensure you have installed the requirements using `pip install -r requirements.txt`.
+- `src/capture.py` collects packets with Scapy, or generates them in demo mode. It keeps the latest 5,000.
+- `src/analysis.py` reads the addresses, ports and protocol from each packet and runs two checks:
+  - possible port scan: one source has contacted more than 20 different ports
+  - high traffic: one source has sent more than 1,000 packets
+- `src/visualization.py` draws the Plotly charts for protocols, packets per second, top sources and top ports.
+- `app.py` is the Streamlit page. You can also open single packets and download the capture as a `.pcap` file for Wireshark.
 
-## 🤝 Contributing
-Feel free to open issues or submit pull requests for new features, additional protocol parsers, or UI improvements.
+To check that everything is installed, run `venv/bin/python test_load.py`.
+
+## Limits
+
+- The two warnings are simple counts with no time window, so normal busy traffic can set them off.
+- Protocols are mostly guessed from port numbers. Traffic on port 443 is shown as encrypted without checking.
+- HTTPS and ICMP packets are hidden at first. Clear the protocol filter to see everything.
+- Only IPv4 addresses are shown.
